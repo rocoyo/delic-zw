@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.delic.web.mapper.CustomerReportMapper">
+    
+    <resultMap type="com.delic.web.domain.entity.CustomerReport" id="CustomerReportResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="solarDate"    column="solar_date"    />
+        <result property="timePeriod"    column="time_period"    />
+        <result property="sex"    column="sex"    />
+        <result property="mbti"    column="mbti"    />
+        <result property="zwJson"    column="zw_json"    />
+        <result property="zwReport"    column="zw_report"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCustomerReportVo">
+        select id, customer_id, solar_date, time_period, sex, mbti, zw_json, zw_report, create_time, update_time from customer_report
+    </sql>
+
+    <select id="selectList" parameterType="com.delic.web.domain.entity.CustomerReport" resultMap="CustomerReportResult">
+        <include refid="selectCustomerReportVo"/>
+        <where>
+            and customer_id = #{customerId}
+            <if test="sex != null "> and sex = #{sex}</if>
+        </where>
+    </select>
+    
+    <select id="selectInfoByCustomerId" parameterType="Long" resultMap="CustomerReportResult">
+        <include refid="selectCustomerReportVo"/>
+        where customer_id = #{customerId}
+        order by id desc
+        limit 1
+    </select>
+
+    <insert id="insertCustomerReport" parameterType="com.delic.web.domain.entity.CustomerReport" useGeneratedKeys="true" keyProperty="id">
+        insert into customer_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="solarDate != null and solarDate != ''">solar_date,</if>
+            <if test="timePeriod != null ">time_period,</if>
+            <if test="sex != null ">sex,</if>
+            <if test="mbti != null and mbti != ''">mbti,</if>
+            <if test="zwJson != null and zwJson != ''">zw_json,</if>
+            <if test="zwReport != null and zwReport != ''">zw_report,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="solarDate != null and solarDate != ''">#{solarDate},</if>
+            <if test="timePeriod != null ">#{timePeriod},</if>
+            <if test="sex != null ">#{sex},</if>
+            <if test="mbti != null and mbti != ''">#{mbti},</if>
+            <if test="zwJson != null and zwJson != ''">#{zwJson},</if>
+            <if test="zwReport != null and zwReport != ''">#{zwReport},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCustomerReport" parameterType="com.delic.web.domain.entity.CustomerReport">
+        update customer_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="solarDate != null and solarDate != ''">solar_date = #{solarDate},</if>
+            <if test="timePeriod != null ">time_period = #{timePeriod},</if>
+            <if test="sex != null ">sex = #{sex},</if>
+            <if test="mbti != null and mbti != ''">mbti = #{mbti},</if>
+            <if test="zwJson != null and zwJson != ''">zw_json = #{zwJson},</if>
+            <if test="zwReport != null and zwReport != ''">zw_report = #{zwReport},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByCustomerId" parameterType="Long">
+        delete from customer_report where customer_id = #{customerId}
+    </delete>
+
+    <delete id="deleteByCustomerIds" parameterType="String">
+        delete from customer_report where customer_id in
+        <foreach item="customerId" collection="array" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </delete>
+
+</mapper>

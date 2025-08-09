@@ -1,0 +1,72 @@
+delic:
+  name: DelicCustomer
+  version: 1.0.0
+  copyrightYear: 2025
+  captchaType: char
+  smsFlag: no
+
+server:
+  port: 8082
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+    accept-count: 1000
+    threads:
+      max: 800
+      min-spare: 100
+
+# 线程池配置
+task:
+  execution:
+    pool:
+      core-size: 10
+      max-size: 100
+      queue-capacity: 500
+      keep-alive: 60s
+      thread-name-prefix: blocking-
+
+logging:
+  level:
+    com.delic: info
+    org.springframework: warn
+  config: classpath:logs/logback-${spring.profiles.active}.xml
+
+user:
+  password:
+    maxRetryCount: 5
+    lockTime: 10
+
+spring:
+  messages:
+    basename: i18n/messages
+  profiles:
+    active: local
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+token:
+  header: Authorization
+  secret: delicabcdefghijklmnopqrstuvwxyz2025
+  # 单位分钟
+  expireTime: 43200
+
+mybatis:
+  typeAliasesPackage: com.delic.**.domain
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  configLocation: classpath:mybatis/mybatis-config.xml
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+pagehelper:
+  helperDialect: mysql
+  reasonable: false
+  supportMethodsArguments: true
+  params: count=countSql
+
+xss:
+  enabled: true
+  excludes: /api/customer/captchaImage
+  urlPatterns: /api/customer/*

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.delic.web.mapper.ChatMessageMapper">
+    <resultMap type="com.delic.web.domain.entity.ChatMessage" id="ChatMessageResult">
+        <result property="id" column="id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="messageType" column="message_type"/>
+        <result property="content" column="content"/>
+        <result property="responseTime" column="response_time"/>
+        <result property="messageId" column="message_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectChatMessageVo">
+        select id,
+               session_id,
+               message_type,
+               content,
+               response_time,
+               message_id,
+               create_time,
+               update_time
+        from chat_message
+    </sql>
+
+    <select id="selectList" resultMap="ChatMessageResult">
+        <include refid="selectChatMessageVo"/>
+        where session_id = #{sessionId}
+        order by id desc
+    </select>
+
+    <select id="selectInfoByCustomerId" parameterType="Long" resultMap="ChatMessageResult">
+        <include refid="selectChatMessageVo"/>
+        where customer_id = #{customerId}
+        order by id desc
+        limit 1
+    </select>
+
+    <insert id="insertChatMessage" parameterType="com.delic.web.domain.entity.ChatMessage" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into chat_message
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sessionId != null">
+                session_id,
+            </if>
+            <if test="messageType != null and messageType != ''">
+                message_type,
+            </if>
+            <if test="content != null  and content != ''">
+                content,
+            </if>
+            <if test="responseTime != null">
+                response_time,
+            </if>
+            <if test="messageId != null  and messageId != ''">
+                message_id,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="updateTime != null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sessionId != null">
+                #{sessionId},
+            </if>
+            <if test="messageType != null and messageType != ''">
+                #{messageType},
+            </if>
+            <if test="content != null and content != ''">
+                #{content},
+            </if>
+            <if test="responseTime != null">
+                #{responseTime},
+            </if>
+            <if test="messageId != null and messageId != ''">
+                #{messageId},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateChatMessage" parameterType="com.delic.web.domain.entity.ChatMessage">
+        update chat_message
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="messageType != null and messageType != ''">
+                message_type = #{messageType},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBySessionIds" parameterType="Long">
+        delete
+        from chat_message
+        where  session_id in
+        <foreach collection="sessionIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </delete>
+
+    <delete id="deleteById" parameterType="Long">
+        delete
+        from chat_message
+        where id = #{id}
+    </delete>
+</mapper>

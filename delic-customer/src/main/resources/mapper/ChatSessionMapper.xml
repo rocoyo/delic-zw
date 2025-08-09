@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.delic.web.mapper.ChatSessionMapper">
+    <resultMap type="com.delic.web.domain.entity.ChatSession" id="ChatSessionResult">
+        <result property="id" column="id"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="sessionName" column="session_name"/>
+        <result property="firstQuestion" column="first_question"/>
+        <result property="isClosed" column="is_closed"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectChatSessionVo">
+        select id, customer_id, session_name, first_question, is_closed, create_time, update_time
+        from chat_session
+    </sql>
+
+    <select id="selectList" parameterType="java.lang.Long" resultMap="ChatSessionResult">
+        <include refid="selectChatSessionVo"/>
+        where customer_id = #{customerId}
+        order by id desc
+        limit 30
+    </select>
+
+    <select id="selectInfoById" parameterType="java.lang.Long" resultMap="ChatSessionResult">
+        <include refid="selectChatSessionVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertChatSession" parameterType="com.delic.web.domain.entity.ChatSession" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into chat_session
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">
+                customer_id,
+            </if>
+            <if test="sessionName != null and sessionName != ''">
+                session_name,
+            </if>
+            <if test="firstQuestion != null  and firstQuestion != ''">
+                first_question,
+            </if>
+            <if test="isClosed != null">
+                is_closed,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+            <if test="updateTime != null">
+                update_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">
+                #{customerId},
+            </if>
+            <if test="sessionName != null and sessionName != ''">
+                #{sessionName},
+            </if>
+            <if test="firstQuestion != null and firstQuestion != ''">
+                #{firstQuestion},
+            </if>
+            <if test="isClosed != null">
+                #{isClosed},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateChatSession" parameterType="com.delic.web.domain.entity.ChatSession">
+        update chat_session
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sessionName != null and sessionName != ''">
+                session_name = #{sessionName},
+            </if>
+            <if test="firstQuestion != null and firstQuestion != ''">
+                first_question = #{firstQuestion},
+            </if>
+            <if test="isClosed != null">
+                is_closed = #{isClosed},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByCustomerId" parameterType="java.lang.Long">
+        delete
+        from chat_session
+        where customer_id = #{customerId}
+    </delete>
+
+    <delete id="deleteByIds">
+        delete
+        from chat_session
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </delete>
+</mapper>

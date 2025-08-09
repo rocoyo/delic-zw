@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.delic.system.mapper.CustomerMapper">
+    
+    <resultMap type="Customer" id="CustomerResult">
+        <result property="customerId"    column="customer_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="userEmail"    column="user_email"    />
+        <result property="userPhone"    column="user_phone"    />
+        <result property="password"    column="password"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="shareNo"    column="share_no"    />
+        <result property="parentShareId"    column="parent_share_id"    />
+        <result property="shareNum"    column="share_num"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="lastTime"    column="last_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="birthDate"    column="birth_date"    />
+        <result property="birthTimePeriod"    column="birth_time_period"    />
+        <result property="sex"    column="sex"    />
+        <result property="address"    column="address"    />
+    </resultMap>
+
+    <sql id="selectCustomerVo">
+        select customer_id, user_name, user_email, user_phone, password, nick_name, share_no, parent_share_id, share_num, status, create_time, update_time, last_time, remark, birth_date, birth_time_period, sex, address from customer
+    </sql>
+
+    <select id="selectCustomerList" parameterType="Customer" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        <where>  
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="userEmail != null  and userEmail != ''"> and user_email = #{userEmail}</if>
+            <if test="userPhone != null  and userPhone != ''"> and user_phone = #{userPhone}</if>
+            <if test="password != null  and password != ''"> and password = #{password}</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="shareNo != null  and shareNo != ''"> and share_no = #{shareNo}</if>
+            <if test="parentShareId != null "> and parent_share_id = #{parentShareId}</if>
+            <if test="shareNum != null "> and share_num = #{shareNum}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="lastTime != null "> and last_time = #{lastTime}</if>
+            <if test="birthDate != null "> and birth_date = #{birthDate}</if>
+            <if test="birthTimePeriod != null "> and birth_time_period = #{birthTimePeriod}</if>
+            <if test="sex != null "> and sex = #{sex}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+        </where>
+    </select>
+    
+    <select id="selectCustomerByCustomerId" parameterType="Long" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        where customer_id = #{customerId}
+    </select>
+
+    <insert id="insertCustomer" parameterType="Customer" useGeneratedKeys="true" keyProperty="customerId">
+        insert into customer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userName != null and userName != ''">user_name,</if>
+            <if test="userEmail != null and userEmail != ''">user_email,</if>
+            <if test="userPhone != null and userPhone != ''">user_phone,</if>
+            <if test="password != null and password != ''">password,</if>
+            <if test="nickName != null and nickName != ''">nick_name,</if>
+            <if test="shareNo != null and shareNo != ''">share_no,</if>
+            <if test="parentShareId != null">parent_share_id,</if>
+            <if test="shareNum != null">share_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="lastTime != null">last_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="birthDate != null">birth_date,</if>
+            <if test="birthTimePeriod != null">birth_time_period,</if>
+            <if test="sex != null">sex,</if>
+            <if test="address != null">address,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userName != null and userName != ''">#{userName},</if>
+            <if test="userEmail != null and userEmail != ''">#{userEmail},</if>
+            <if test="userPhone != null and userPhone != ''">#{userPhone},</if>
+            <if test="password != null and password != ''">#{password},</if>
+            <if test="nickName != null and nickName != ''">#{nickName},</if>
+            <if test="shareNo != null and shareNo != ''">#{shareNo},</if>
+            <if test="parentShareId != null">#{parentShareId},</if>
+            <if test="shareNum != null">#{shareNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="lastTime != null">#{lastTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="birthDate != null">#{birthDate},</if>
+            <if test="birthTimePeriod != null">#{birthTimePeriod},</if>
+            <if test="sex != null">#{sex},</if>
+            <if test="address != null">#{address},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCustomer" parameterType="Customer">
+        update customer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="userEmail != null and userEmail != ''">user_email = #{userEmail},</if>
+            <if test="userPhone != null and userPhone != ''">user_phone = #{userPhone},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="nickName != null and nickName != ''">nick_name = #{nickName},</if>
+            <if test="shareNo != null and shareNo != ''">share_no = #{shareNo},</if>
+            <if test="parentShareId != null">parent_share_id = #{parentShareId},</if>
+            <if test="shareNum != null">share_num = #{shareNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="lastTime != null">last_time = #{lastTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="birthTimePeriod != null">birth_time_period = #{birthTimePeriod},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="address != null">address = #{address},</if>
+        </trim>
+        where customer_id = #{customerId}
+    </update>
+
+    <delete id="deleteCustomerByCustomerId" parameterType="Long">
+        delete from customer where customer_id = #{customerId}
+    </delete>
+
+    <delete id="deleteCustomerByCustomerIds" parameterType="String">
+        delete from customer where customer_id in 
+        <foreach item="customerId" collection="array" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </delete>
+
+</mapper>

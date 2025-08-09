@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${subject}">Partnership</title>
+    <style>
+        body {
+            text-align: left;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #account {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<div id="account">
+    <div style="text-align: left; padding: 15px; margin-left: 15px;">
+        Name：<span th:text="${name}"></span></br>
+        Country： <span th:text="${country}"></span></br>
+        Phone/Whatapps：<span th:text="${phone}"></span></br>
+        Email：<span th:text="${email}"></span></br>
+        Company：<span th:text="${company}"></span></br>
+        Website：<span th:text="${website}"></span></br>
+        Message: <span th:text="${message}"></span></br>
+    </div>
+</div>
+</body>
+</html>

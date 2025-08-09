@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.delic.web.mapper.CustomerChartMapper">
+    
+    <resultMap type="com.delic.web.domain.entity.CustomerChart" id="CustomerChartResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="solarDate"    column="solar_date"    />
+        <result property="timePeriod"    column="time_period"    />
+        <result property="sex"    column="sex"    />
+        <result property="mbti"    column="mbti"    />
+        <result property="zwJson"    column="zw_json"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCustomerChartVo">
+        select id, customer_id, solar_date, time_period, sex, mbti, zw_json, create_time, update_time from customer_chart
+    </sql>
+
+    <select id="selectList" parameterType="com.delic.web.domain.entity.CustomerChart" resultMap="CustomerChartResult">
+        <include refid="selectCustomerChartVo"/>
+        <where>
+            and customer_id = #{customerId}
+            <if test="sex != null "> and sex = #{sex}</if>
+        </where>
+    </select>
+    
+    <select id="selectInfoByCustomerId" parameterType="Long" resultMap="CustomerChartResult">
+        <include refid="selectCustomerChartVo"/>
+        where customer_id = #{customerId}
+        order by id desc
+        limit 1
+    </select>
+
+    <insert id="insertCustomerChart" parameterType="com.delic.web.domain.entity.CustomerChart" useGeneratedKeys="true" keyProperty="id">
+        insert into customer_chart
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="solarDate != null and solarDate != ''">solar_date,</if>
+            <if test="timePeriod != null ">time_period,</if>
+            <if test="sex != null ">sex,</if>
+            <if test="mbti != null and mbti != ''">mbti,</if>
+            <if test="zwJson != null and zwJson != ''">zw_json,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="solarDate != null and solarDate != ''">#{solarDate},</if>
+            <if test="timePeriod != null ">#{timePeriod},</if>
+            <if test="sex != null ">#{sex},</if>
+            <if test="mbti != null and mbti != ''">#{mbti},</if>
+            <if test="zwJson != null and zwJson != ''">#{zwJson},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCustomerChart" parameterType="com.delic.web.domain.entity.CustomerChart">
+        update customer_chart
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="solarDate != null and solarDate != ''">solar_date = #{solarDate},</if>
+            <if test="timePeriod != null ">time_period = #{timePeriod},</if>
+            <if test="sex != null ">sex = #{sex},</if>
+            <if test="mbti != null and mbti != ''">mbti = #{mbti},</if>
+            <if test="zwJson != null and zwJson != ''">zw_json = #{zwJson},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByCustomerId" parameterType="Long">
+        delete from customer_chart where customer_id = #{customerId}
+    </delete>
+
+    <delete id="deleteByCustomerIds" parameterType="String">
+        delete from customer_chart where customer_id in
+        <foreach item="customerId" collection="array" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+    </delete>
+
+</mapper>
