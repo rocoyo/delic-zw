@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紫薇斗数与MBTI综合命盘分析系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1, h2, h3 {
+            color: #8e44ad;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .form-container {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .result-container {
+            flex: 2;
+            min-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #8e44ad;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #7d3c98;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .error {
+            color: #e74c3c;
+            padding: 10px;
+            background: #fdecea;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: none;
+        }
+        .report-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .report-section h2 {
+            border-left: 4px solid #8e44ad;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+        .report-section h3 {
+            margin-top: 20px;
+            color: #6c3483;
+        }
+        .basic-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .basic-info-item {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .basic-info-item strong {
+            color: #8e44ad;
+        }
+        .analysis-point {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+        .star-list {
+            margin-top: 5px;
+        }
+        .star {
+            margin-left: 3px;
+        }
+        .major-star {
+            color: #c0392b;
+            font-weight: bold;
+        }
+        .minor-star {
+            color: #16a085;
+        }
+        .adjective-star {
+            color: #8e44ad;
+        }
+        .tab-container {
+            margin-top: 20px;
+        }
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            background: #f1f1f1;
+            border: none;
+            cursor: pointer;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab-button.active {
+            background: #8e44ad;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 5px 5px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .palace-highlight {
+            background-color: #f0e6ff;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .star-name {
+            font-weight: bold;
+        }
+        .major { color: #8B4513; }
+        .soft { color: #4169E1; }
+        .tough { color: #DC143C; }
+        .adjective { color: #4B0082; }
+        .flower { color: #FF69B4; }
+    </style>
+</head>
+<body>
+    <h1>紫薇斗数与MBTI综合命盘分析系统</h1>
+    
+    <div class="container">
+        <div class="form-container">
+            <div class="form-group">
+                <label for="solarDate">出生日期</label>
+                <input type="date" id="solarDate" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="timeIndex">出生时段</label>
+                <select id="timeIndex" required>
+                    <option value="">请选择</option>
+                    <option value="0">子时 (23:00-01:00)</option>
+                    <option value="1">丑时 (01:00-03:00)</option>
+                    <option value="2">寅时 (03:00-05:00)</option>
+                    <option value="3">卯时 (05:00-07:00)</option>
+                    <option value="4">辰时 (07:00-09:00)</option>
+                    <option value="5">巳时 (09:00-11:00)</option>
+                    <option value="6">午时 (11:00-13:00)</option>
+                    <option value="7">未时 (13:00-15:00)</option>
+                    <option value="8">申时 (15:00-17:00)</option>
+                    <option value="9">酉时 (17:00-19:00)</option>
+                    <option value="10">戌时 (19:00-21:00)</option>
+                    <option value="11">亥时 (21:00-23:00)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">性别</label>
+                <select id="gender" required>
+                    <option value="">请选择</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="mbti">MBTI类型</label>
+                <select id="mbti">
+                    <option value="">请选择 (可选)</option>
+                    <option value="ISTJ">ISTJ</option>
+                    <option value="ISFJ">ISFJ</option>
+                    <option value="INFJ">INFJ</option>
+                    <option value="INTJ">INTJ</option>
+                    <option value="ISTP">ISTP</option>
+                    <option value="ISFP">ISFP</option>
+                    <option value="INFP">INFP</option>
+                    <option value="INTP">INTP</option>
+                    <option value="ESTP">ESTP</option>
+                    <option value="ESFP">ESFP</option>
+                    <option value="ENFP">ENFP</option>
+                    <option value="ENTP">ENTP</option>
+                    <option value="ESTJ">ESTJ</option>
+                    <option value="ESFJ">ESFJ</option>
+                    <option value="ENFJ">ENFJ</option>
+                    <option value="ENTJ">ENTJ</option>
+                </select>
+            </div>
+            
+            <button id="submitBtn">获取命盘数据</button>
+            <button id="generateReportBtn" style="display:none;">生成综合分析报告</button>
+            
+            <div class="error" id="errorMsg"></div>
+            <div class="loading" id="loading">
+                <p>正在处理，请稍候...</p>
+            </div>
+        </div>
+        
+        <div class="result-container">
+            <div id="resultContent" style="display: none;">
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-button active" data-tab="basic">基本信息</button>
+                        <button class="tab-button" data-tab="palace">十二宫位</button>
+                        <button class="tab-button" data-tab="report">综合分析</button>
+                    </div>
+                    
+                    <div id="basicTab" class="tab-content active">
+                        <h2>基本命盘信息</h2>
+                        <div class="basic-info" id="basicInfo">
+                            <!-- 基本信息将在这里动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div id="palaceTab" class="tab-content">
+                        <h2>十二宫位详情</h2>
+                        <div id="palaceDetails">
+                            <!-- 宫位信息将在这里动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div id="reportTab" class="tab-content">
+                        <h2>紫薇斗数与MBTI综合命盘分析报告</h2>
+                        <div id="fullReport">
+                            <!-- 综合分析报告将在这里动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+          // 存储API返回的命盘数据和AbortController
+        let zwData = null;
+        let aiRequestController = null;
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('solarDate').value = today;
+            
+            // 标签切换
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有active类
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // 添加active类到当前标签
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab') + 'Tab';
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // 获取命盘数据
+            document.getElementById('submitBtn').addEventListener('click', function() {
+                const solarDate = document.getElementById('solarDate').value;
+                const timeIndex = document.getElementById('timeIndex').value;
+                const gender = document.getElementById('gender').value;
+                const mbti = document.getElementById('mbti').value;
+                
+                // 验证必填字段
+                if (!solarDate || timeIndex === '' || !gender) {
+                    showError('请填写所有必填字段');
+                    return;
+                }
+                
+                // 显示加载中
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('resultContent').style.display = 'none';
+                hideError();
+                
+                // 准备请求数据
+                const requestData = {
+                    solarDate: solarDate,
+                    timeIndex: parseInt(timeIndex),
+                    gender: gender,
+                    mbti: mbti
+                };
+                
+                // 调用紫薇斗数API (替换为你的实际API地址) 
+                fetch('http://127.0.0.1:8082/api/customer/demo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应不正常');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 隐藏加载中
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    // 存储数据
+                    zwData = data.data;
+                    
+                    // 显示基本信息和宫位信息
+                    renderBasicInfo(data.data);
+                    renderPalaceDetails(data.data.palaces);
+                    
+                    // 显示结果内容
+                    document.getElementById('resultContent').style.display = 'block';
+                    document.getElementById('generateReportBtn').style.display = 'block';
+                })
+                .catch(error => {
+                    document.getElementById('loading').style.display = 'none';
+                    showError('获取数据失败: ' + error.message);
+                });
+            });
+            
+            // 生成综合分析报告（改为流式处理）
+            document.getElementById('generateReportBtn').addEventListener('click', function() {
+                if (!zwData) {
+                    showError('没有可用的命盘数据');
+                    return;
+                }
+                
+                // 如果已有请求在进行，先中止
+                if (aiRequestController) {
+                    aiRequestController.abort();
+                }
+                
+                // 创建新的AbortController
+                aiRequestController = new AbortController();
+                const signal = aiRequestController.signal;
+                
+                // 显示加载状态
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('loading').innerHTML = `
+                    <p>正在生成报告... <button id="cancelBtn" style="margin-left:10px;padding:2px 5px;font-size:12px;">停止生成</button></p>
+                    <div id="streamContent" style="text-align:left;max-height:200px;overflow-y:auto;margin-top:10px;border:1px solid #eee;padding:10px;"></div>
+                `;
+                
+                // 添加取消按钮事件
+                document.getElementById('cancelBtn').addEventListener('click', function() {
+                    if (aiRequestController) {
+                        aiRequestController.abort();
+                        document.getElementById('loading').innerHTML = '<p>已停止生成报告</p>';
+                    }
+                });
+                
+                // 清空之前的内容
+                document.getElementById('fullReport').innerHTML = '';
+                
+                // 准备AI分析请求数据
+                const birthYear = new Date(zwData.solarDate).getFullYear();
+                const promptText = `我出生于${birthYear}年，属于${document.getElementById('mbti').value || '未知'}类型，` + 
+                                 `请根据我的紫薇斗数命盘数据，生成详细的分析报告（输出结构需要为：一、基本命盘信息概述；二、基于三种分析方法的核心见解；三、人格特质；四、职业道路与潜力；五、情感与人际关系动态；六、三十岁后月亮星座的影响；七、一见面钟情的可能星座；八、父母情况分析；九、曾经经历的大事；十、目前的工作、爱情和境况；十一、喜欢的男性和女性类型；十二、2025年优化个人成长与生活成果的可行建议；十三、前世今生分析），报告中每个小段需要有详细的说明，总字数要超过2500字。命盘数据：${JSON.stringify(zwData)}`;
+                
+                // 调用腾讯云AI接口（流式）
+                fetch('https://yuanqi.tencent.com/openapi/v1/agent/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'X-Source': 'openapi',
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer mYz9gSsDs4iyhNG4VDDNsb5tGACmP9ZE'
+                    },
+                    body: JSON.stringify({
+                        "assistant_id": "Sp9EoGsMyat1",
+                        "user_id": "Sp9EoGsMyat1",
+                        "stream": true,  // 启用流式
+                        "messages": [{
+                            "role": "user",
+                            "content": [{
+                                "type": "text",
+                                "text": promptText
+                            }]
+                        }]
+                    }),
+                    signal: signal  // 传入中止信号
+                })
+                .then(async response => {
+                    if (!response.ok) {
+                        throw new Error('AI分析失败');
+                    }
+                    
+                   // 获取可读流
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder('utf-8');
+                    let fullContent = '';
+                    const streamContentEl = document.getElementById('streamContent');
+                    
+                     // 逐块读取流数据
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        
+                        // 解码并处理数据块
+                        const chunk = decoder.decode(value);
+                        const lines = chunk.split('\n').filter(line => line.trim() !== '');
+                        
+                        for (const line of lines) {
+                            // 跳过[DONE]消息
+                            if (line.trim() === 'data: [DONE]') continue;
+                            
+                            if (line.startsWith('data:')) {
+                                try {
+                                    const jsonStr = line.substring(5).trim();
+                                    if (jsonStr) {
+                                        const data = JSON.parse(jsonStr);
+                                        if (data.choices && data.choices[0] && data.choices[0].delta && data.choices[0].delta.content) {
+                                            const content = data.choices[0].delta.content;
+                                            fullContent += content;
+                                            
+                                            // 实时显示内容
+                                            streamContentEl.innerHTML += content;
+                                            streamContentEl.scrollTop = streamContentEl.scrollHeight;
+                                        }
+                                    }
+                                } catch (e) {
+                                    console.warn('解析流数据出错:', e, '原始数据:', line);
+                                }
+                            }
+                        }
+                    }
+                    
+                    // 流结束后处理完整内容
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    // 格式化最终报告
+                    renderFullReport({
+                        sections: [{
+                            title: "AI综合分析报告",
+                            content: fullContent
+                        }]
+                    });
+                    
+                    // 切换到报告标签
+                    document.querySelector('.tab-button[data-tab="report"]').click();
+                })
+                .catch(error => {
+                    if (error.name === 'AbortError') {
+                        document.getElementById('loading').innerHTML = '<p>已停止生成报告</p>';
+                    } else {
+                        document.getElementById('loading').style.display = 'none';
+                        showError('生成报告失败: ' + error.message);
+                        
+                        // 如果没有AI API，可以使用模拟数据演示
+                        if (confirm('AI服务不可用，是否查看示例报告？')) {
+                            renderFullReport(generateMockReport());
+                            document.querySelector('.tab-button[data-tab="report"]').click();
+                        }
+                    }
+                });
+            });
+
+        });
+        
+        function showError(message) {
+            const errorElement = document.getElementById('errorMsg');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+        
+        function renderBasicInfo(data) {
+            const basicInfoHtml = `
+                <div class="basic-info-item">
+                    <strong>阳历日期</strong>: ${data.solarDate || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>农历日期</strong>: ${data.lunarDate || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>干支纪年</strong>: ${data.chineseDate || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>性别</strong>: ${data.gender || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>出生时段</strong>: ${data.time || '无'} (${data.timeRange || '无'})
+                </div>
+                <div class="basic-info-item">
+                    <strong>星座</strong>: ${data.sign || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>生肖</strong>: ${data.zodiac || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>五行局</strong>: ${data.fiveElementsClass || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>命宫</strong>: ${data.earthlyBranchOfSoulPalace || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>身宫</strong>: ${data.earthlyBranchOfBodyPalace || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>命主</strong>: ${data.body || '无'}
+                </div>
+                <div class="basic-info-item">
+                    <strong>身主</strong>: ${data.soul || '无'}
+                </div>
+                ${data.mbti ? `<div class="basic-info-item">
+                    <strong>MBTI类型</strong>: ${data.mbti}
+                </div>` : ''}
+            `;
+            
+            document.getElementById('basicInfo').innerHTML = basicInfoHtml;
+        }
+        
+        function renderPalaceDetails(palaces) {
+            const palaceDetails = document.getElementById('palaceDetails');
+            palaceDetails.innerHTML = '';
+            
+            if (!palaces || palaces.length === 0) {
+                palaceDetails.innerHTML = '<p>无宫位数据</p>';
+                return;
+            }
+            
+            // 按宫位索引排序
+            palaces.sort((a, b) => a.index - b.index);
+            
+            // 渲染每个宫位
+            palaces.forEach(palace => {
+                const palaceElement = document.createElement('div');
+                palaceElement.className = 'report-section';
+                
+                // 宫位标题
+                let palaceTitle = `<h3>${palace.name || '未知宫位'}</h3>`;
+                
+                // 特殊标记
+                let specialMarks = '';
+                if (palace.isBodyPalace) {
+                    specialMarks += '<span class="palace-highlight">身宫</span> ';
+                }
+                if (palace.isOriginalPalace) {
+                    specialMarks += '<span class="palace-highlight">来因宫</span> ';
+                }
+                
+                // 宫位干支
+                const heavenlyStemEarthlyBranch = `${palace.heavenlyStem || ''}${palace.earthlyBranch || ''}`;
+                
+                // 主星
+                let majorStarsHtml = '';
+                if (palace.majorStars && palace.majorStars.length > 0) {
+                    // majorStarsHtml = '<div class="star-list"><strong>主星:</strong>';
+                    // palace.majorStars.forEach(star => {
+                    //     majorStarsHtml += `<div class="star major-star">${renderStar(star)}</div>`;
+                    // });
+                    // majorStarsHtml += '</div>';
+
+                    majorStarsHtml = '<div class="star-list"><strong>主星: </strong>';
+                    palace.majorStars.forEach(star => {
+                        majorStarsHtml += `<span class="star major">${renderStar(star)}</span>`;
+                    });
+                    majorStarsHtml += '</div>';
+                }
+                
+                // 辅星
+                let minorStarsHtml = '';
+                if (palace.minorStars && palace.minorStars.length > 0) {
+                    // minorStarsHtml = '<div class="star-list"><strong>辅星:</strong>';
+                    // palace.minorStars.forEach(star => {
+                    //     minorStarsHtml += `<div class="star minor-star">${renderStar(star)}</div>`;
+                    // });
+                    // minorStarsHtml += '</div>';
+                     minorStarsHtml = '<div class="star-list"><strong>辅星: </strong>';
+                    palace.minorStars.forEach(star => {
+                        minorStarsHtml += `<span class="star minor-star">${renderStar(star)}</span>`;
+                    });
+                    minorStarsHtml += '</div>';
+                }
+                
+                // 杂耀
+                let adjectiveStarsHtml = '';
+                if (palace.adjectiveStars && palace.adjectiveStars.length > 0) {
+                    // adjectiveStarsHtml = '<div class="star-list"><strong>杂耀:</strong>';
+                    // palace.adjectiveStars.forEach(star => {
+                    //     adjectiveStarsHtml += `<div class="star adjective-star">${renderStar(star)}</div>`;
+                    // });
+                    // adjectiveStarsHtml += '</div>';
+                     adjectiveStarsHtml = '<div class="star-list"><strong>杂耀: </strong>';
+                    palace.adjectiveStars.forEach(star => {
+                        adjectiveStarsHtml += `<span class="star adjective-star">${renderStar(star)}</span>`;
+                    });
+                    adjectiveStarsHtml += '</div>';
+                }
+                
+                // 长生12神
+                const changsheng12 = palace.changsheng12 ? `<div><strong>长生12神:</strong> ${palace.changsheng12}</div>` : '';
+                
+                // 大限信息
+                let decadalHtml = '';
+                if (palace.decadal) {
+                    decadalHtml = `
+                        <div><strong>大限:</strong> ${palace.decadal.range ? palace.decadal.range.join('-') + '岁' : ''} 
+                        ${palace.decadal.heavenlyStem || ''}${palace.decadal.earthlyBranch || ''}</div>
+                    `;
+                }
+                
+                // 小限信息
+                let agesHtml = '';
+                if (palace.ages && palace.ages.length > 0) {
+                    agesHtml = `<div><strong>小限:</strong> ${palace.ages.join(', ')}岁</div>`;
+                }
+                
+                palaceElement.innerHTML = `
+                    ${palaceTitle}
+                    ${specialMarks}
+                    <div><strong>宫位干支:</strong> ${heavenlyStemEarthlyBranch}</div>
+                    ${majorStarsHtml}
+                    ${minorStarsHtml}
+                    ${adjectiveStarsHtml}
+                    ${changsheng12}
+                    ${decadalHtml}
+                    ${agesHtml}
+                `;
+                
+                palaceDetails.appendChild(palaceElement);
+            });
+        }
+        
+        function renderFullReport(report) {
+            const fullReport = document.getElementById('fullReport');
+            fullReport.innerHTML = '';
+            
+            if (!report || !report.sections) {
+                fullReport.innerHTML = '<p>无分析报告数据</p>';
+                return;
+            }
+            
+            // 辅助函数：将文本中的换行符转换为<br>标签
+            const nl2br = (text) => {
+                return text ? text.replace(/\n/g, '<br>') : '';
+            };
+            
+            // 渲染每个报告部分
+            report.sections.forEach(section => {
+                const sectionElement = document.createElement('div');
+                sectionElement.className = 'report-section';
+                
+                let sectionHtml = `<h2>${section.title}</h2>`;
+                
+                if (section.content) {
+                    sectionHtml += `<p>${nl2br(section.content)}</p>`;
+                }
+                
+                if (section.subsections) {
+                    section.subsections.forEach(subsection => {
+                        sectionHtml += `<h3>${subsection.title}</h3>`;
+                        
+                        if (subsection.content) {
+                            sectionHtml += `<p>${nl2br(subsection.content)}</p>`;
+                        }
+                        
+                        if (subsection.points) {
+                            subsection.points.forEach(point => {
+                                sectionHtml += `<div class="analysis-point">${nl2br(point)}</div>`;
+                            });
+                        }
+                    });
+                }
+                
+                sectionElement.innerHTML = sectionHtml;
+                fullReport.appendChild(sectionElement);
+            });
+        }
+        
+        function renderStar(star) {
+            if (!star) return '';
+            
+            let starHtml = star.name || '';
+            
+            if (star.brightness) {
+                starHtml += `(${star.brightness})`;
+            }
+            
+            if (star.mutagen) {
+                starHtml += `[${star.mutagen}]`;
+            }
+            
+            return starHtml;
+        }
+        
+        // 模拟AI分析报告 (当AI API不可用时使用)
+        function generateMockReport() {
+            const solarDate = document.getElementById('solarDate').value;
+            const gender = document.getElementById('gender').value;
+            const mbti = document.getElementById('mbti').value || '未知';
+            
+            return {
+                sections: [
+                    {
+                        title: "一、基本命盘信息概述",
+                        content: `你出生于${solarDate}未时，性别${gender}。紫微斗数排盘显示，不同大运阶段有不同的星曜分布。MBTI测试显示你是${mbti}类型。`
+                    },
+                    {
+                        title: "二、基于三种分析方法的核心见解",
+                        subsections: [
+                            {
+                                title: "(一) MBTI与月亮星座关联",
+                                content: `${mbti}的主导功能是外倾直觉(Ne)和外倾情感(Fe)，辅助功能是内倾思考(Ti)和外倾感觉(Se)。这种组合下，月亮星座倾向射手座或双子座的可能性较大。`
+                            },
+                            {
+                                title: "(二) 星座命盘与月亮星座影响",
+                                points: [
+                                    "太阳星座水瓶座：你思维开放、富有创新精神，追求独特和自由",
+                                    "可能的月亮星座特质：射手座月亮在情感上积极乐观，对未来充满希望"
+                                ]
+                            },
+                            {
+                                title: "(三) 紫微斗数与情感模式",
+                                content: "从紫微斗数命盘来看，命宫在15-24岁为庚午，太阳旺、禄存、地劫。太阳星代表着活力和领导能力。"
+                            }
+                        ]
+                    },
+                    {
+                        title: "三、人格特质",
+                        subsections: [
+                            {
+                                title: "(一) MBTI视角",
+                                content: `作为${mbti}，你是一个热情、外向、富有领导力和感染力的人。`
+                            },
+                            {
+                                title: "(二) 紫微斗数视角",
+                                content: "命宫太阳旺、禄存，说明你具有一定的领导能力和财富运。"
+                            }
+                        ]
+                    },
+                    {
+                        title: "四、职业道路与潜力",
+                        content: "综合来看，你在领导、管理、教育、销售等领域有较大的发展潜力。"
+                    }
+                ]
+            };
+        }
+    </script>
+</body>
+</html>
