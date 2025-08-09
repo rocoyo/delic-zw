@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+.AppleDouble
+.apdisk
+
+# IntelliJ / IDEA
+.idea/
+*.iml
+out/
+
+# VS Code
+.vscode/
+
+# Java / Maven
+target/
+*.log
+*.tmp
+*.bak
+hs_err_pid*
+replay_pid*
+dependency-reduced-pom.xml
+
+# Node (若有前端子模組)
+node_modules/
+dist/
+
+# Others
+*.swp
+*.swo
